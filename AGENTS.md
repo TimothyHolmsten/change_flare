@@ -45,7 +45,7 @@ Do not convert it to Workers, Pages, or Wrangler unless the operator explicitly 
 
 ## Invariants
 
-- **One HTTP stack**: `ureq` 3 with a long-lived `Agent` (connection pool). `http_status_as_error` is off so 4xx/5xx JSON error bodies can be read. Do not add `reqwest` unless async becomes a hard requirement.
+- **One HTTP stack**: `ureq` 3 with a long-lived `Agent` (connection pool). `http_status_as_error` is off so 4xx/5xx JSON error bodies can be read. Do not add `reqwest` unless async becomes a hard requirement. ureq 3.6’s default `rustls` feature uses aws-lc-rs (hybrid post-quantum). Keep that default, and do not enable the `cookies` feature.
 - **PATCH, not PUT**: [Update DNS Record](https://developers.cloudflare.com/api/resources/dns/subresources/records/methods/edit/) (`PATCH /zones/{zone_id}/dns_records/{id}`) with `{ "content": "<ip>" }` so TTL/proxied/tags stay intact.
 - **Filter server-side** with `type=A` / `type=AAAA` and paginate (`per_page=100`). Request only families enabled by `CHANGE_FLARE_IP_MODE`. When every `CLOUDFLARE_RECORD_NAMES` entry is an FQDN, also pass `name=<fqdn>` (exact; trailing dots stripped; duplicates dropped). Mixing a host label with an FQDN lists the type once and matches locally. The current OpenAPI also documents nested `name.exact`; the string `name=` filter remains the compatible exact match used by cloudflare-go v4. Never rewrite CNAME/MX/TXT.
 - **Prefer `CLOUDFLARE_RECORD_NAMES`**. Updating every address record in a zone is supported for tiny/dedicated zones only; log a warning when the filter is empty.
